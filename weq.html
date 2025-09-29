@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman - Juego del Ahorcado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amaranth:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+  --consonant-vertical-gap: 0px;
+}
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Lato', Arial, sans-serif;
+            background: linear-gradient(45deg, #5bc38c, #efc924, #d0e1e6, #991511, #c99ac8);
+            background-size: 400% 400%;
+            animation: gradientShift 10s ease infinite;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 0 0 2em 2em;
+            margin: 1em;
+            padding: 1em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            font-family: 'Amaranth', sans-serif;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2f3235;
+            text-align: center;
+            margin-bottom: 0.5em;
+        }
+
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            gap: 2em;
+            margin-bottom: 1em;
+        }
+
+        .nav-item {
+            background: rgba(91, 195, 140, 0.3);
+            padding: 0.5em 1.5em;
+            border-radius: 1em;
+            text-decoration: none;
+            color: #2f3235;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(91, 195, 140, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .game-container {
+              background: rgba(255, 255, 255, 0.95);
+              border-radius: 2em;
+              margin: 2em;
+              padding: 2.5em;
+              box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+              max-width: 1200px;
+              min-width: 600px;
+              margin-left: auto;
+              margin-right: auto;
+        }
+
+        .game-canvas-area {
+              text-align: center;
+              height: 700px;
+              background-image: url('img/fondo de juego.jpg');
+              background-size: cover;
+              background-position: center;
+              background-repeat: no-repeat;
+              border-radius: 2em;
+              position: relative;
+              overflow: hidden;
+              box-shadow: inset 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .main-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .game-title {
+            font-family: 'Amaranth', sans-serif;
+            font-size: 4em;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            margin-bottom: 0.5em;
+            -webkit-text-stroke: 2px black;
+        }
+.vowels {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 5000px; /* ← Aquí puedes aumentar o reducir el valor */
+    height: 100%;
+    flex: 2.2;         /* ← Puedes ajustar este valor para ocupar más o menos espacio horizontal */
+}
+        .menu-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            font-family: 'Amaranth', sans-serif;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 0.8em 2.5em;
+            border-radius: 2em;
+            margin: 0.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .menu-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.8);
+            transform: scale(1.05);
+        }
+
+        .sound-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff4444;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .tree-decoration {
+            position: absolute;
+            bottom: 20px;
+            right: 50px;
+            width: 80px;
+            height: 100px;
+            opacity: 0.6;
+        }
+
+        .content-area {
+            margin-top: 2em;
+            padding: 2em;
+            background: rgba(208, 225, 230, 0.5);
+            border-radius: 1em;
+        }
+
+        .content-title {
+            font-family: 'Amaranth', sans-serif;
+            font-size: 2em;
+            color: #2f3235;
+            margin-bottom: 1em;
+        }
+
+        .content-text {
+            line-height: 1.6;
+            color: #2f3235;
+            margin-bottom: 1em;
+        }
+
+        .share-link {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 1em;
+            border-radius: 0.5em;
+            margin: 1em 0;
+            font-family: monospace;
+            border: 1px solid #ccc;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Game Interface */
+        .game-interface {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+              background-image: url('img/fondo1.jpg');
+              background-size: cover;
+              background-position: center;
+              background-repeat: no-repeat;
+            border-radius: 2em;
+            padding: 2em;
+            color: white;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2em;
+        }
+
+        .word-display {
+          text-align: center;
+          font-family: 'Amaranth', sans-serif;
+          font-size: 3em;
+          margin: 6em 0 1em 0;
+          letter-spacing: 0.2em;
+          position: relative;
+          bottom: -5em;
+        }
+
+        .letters-container {
+          display: flex;
+          justify-content: center;
+          align-items: flex-start;
+          gap: 4em;
+          margin-top: -10cm;
+        }
+
+        .vowels {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            min-height: 350px;
+            height: 100%;
+            flex: 1.2;
+            margin-left: 0;
+            padding-left: 0;
+            }
+            .letters-container {
+                align-items: stretch;
+            }
+            .vowels .letters-grid {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+            }
+
+        .vowels, .consonants {
+            flex: 1;
+            margin: 0 1em;
+        }
+
+            .vowels {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: center;
+                min-height: 100%;
+                margin-left: 0;
+                padding-left: 1em;
+            }
+
+            /* Mostrar las vocales en vertical */
+            .vowels .letters-grid {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.5em;
+            }
+
+        .letters-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 1em;
+            font-size: 1.2em;
+        }
+
+        .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+            gap: 0.5em;
+        }
+
+        .letter-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            font-family: 'Amaranth', sans-serif;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 0.5em 0.5em;
+            border-radius: 0.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 40px;
+            max-width: 70px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .letter-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .letter-button:disabled {
+            visibility: hidden;
+        }
+
+        .hangman-drawing {
+            position: absolute;
+            top: 60%; /* antes 50%, baja la horca */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 250px;
+        }
+
+        .category-selection {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('img/fondo2.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 2em;
+            padding: 2em;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1em;
+            margin-top: 2em;
+        }
+
+        .category-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            font-family: 'Amaranth', sans-serif;
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 1em;
+            border-radius: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .category-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .consonants .letters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(40px, auto);
+  column-gap: 1.5em;
+  row-gap: var(--consonant-vertical-gap);
+  justify-items: end;
+  align-items: stretch;
+  width: 100%;
+}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Juego del Ahorcado</div>
+        <!-- Menú de navegación eliminado -->
+    </div>
+
+    <div class="game-container">
+        <div class="game-canvas-area" id="gameArea">
+            <div id="verbEmoji" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:3em;z-index:20;"></div>
+            <!-- Main Menu -->
+            <div class="main-menu" id="mainMenu">
+                <h1 class="game-title">Hang<br>Man</h1>
+                <button class="menu-button" id="startBtn">Iniciar</button>
+                <button class="menu-button" id="reviewBtn">Revisar</button>
+<style>
+    #reviewBtn { display: none !important; }
+</style>
+            </div>
+
+            <!-- Sound Button -->
+            <button class="sound-button" id="soundBtn">🔊</button>
+<style>
+    #soundBtn { display: none !important; }
+</style>
+
+
+            <!-- Tree Decoration -->
+            <svg class="tree-decoration" viewBox="0 0 80 100" fill="none">
+                <path d="M40 90 L40 100" stroke="#8B4513" stroke-width="4"/>
+                <circle cx="40" cy="80" r="15" fill="#228B22"/>
+                <circle cx="30" cy="70" r="12" fill="#228B22"/>
+                <circle cx="50" cy="70" r="12" fill="#228B22"/>
+                <circle cx="35" cy="60" r="10" fill="#228B22"/>
+                <circle cx="45" cy="60" r="10" fill="#228B22"/>
+            </svg>
+
+            <!-- Category Selection -->
+            <div class="category-selection hidden" id="categorySelection">
+                <h2 style="text-align: center; font-family: 'Amaranth', sans-serif; font-size: 2em;">Elige una Categoría</h2>
+                <div class="categories-grid" id="categoriesGrid">
+                    <!-- Categories will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Modal de minitutorial -->
+            <!-- Modal de minitutorial -->
+            <div id="tutorialModal" class="hidden" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 300; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <div id="tutorialContent" style="background: #fff; border-radius: 2em; padding: 2em 3em; max-width: 600px; box-shadow: 0 8px 25px rgba(0,0,0,0.3); text-align: center;">
+                    <!-- El contenido se llena por JS -->
+                </div>
+                <div style="margin-top: 2em; display: flex; gap: 2em;">
+                    <button id="tutorialContinueBtn" class="menu-button" style="background: #5bc38c; color: #fff;">Continuar</button>
+                </div>
+            </div>
+
+            <!-- Game Interface -->
+            <div class="game-interface hidden" id="gameInterface">
+                <div class="game-header">
+                    <button class="menu-button" id="backBtn" style="font-size: 1em; padding: 0.5em 1em; transition: transform 0.2s cubic-bezier(.68,-0.55,.27,1.55); position:relative; z-index:9999;">← Volver</button>
+                    <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                        <div id="categoryName" style="font-size: 1.5em; font-weight: bold;"></div>
+                        <div id="timerDificil" style="font-size: 1.2em; font-weight: bold; color: #fff; margin-top: 0.3em; display:none;">Tiempo: <span id="timerValue">20</span>s</div>
+                    </div>
+                    <button class="menu-button" id="settingsBtn" style="font-size: 1em; padding: 0.5em 1em;">⚙️</button>
+<style>
+    #settingsBtn { display: none !important; }
+</style>
+                </div>
+                <div class="game-layout-flex" style="display: flex; flex-direction: row; align-items: flex-start; justify-content: center; gap: 40px; margin-top: 20px;">
+                    <div class="vowels" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; min-width: 100px; margin-left: 0; padding-left: 10px;">
+                        <div class="letters-title" style="text-align:center;">Vocales</div>
+                        <div class="letters-grid" id="vowelsGrid">
+                            <!-- Las vocales se mostrarán en vertical y centradas -->
+                        </div>
+                        <!-- Burbuja de puntuación debajo de la vocal U -->
+                        <div id="scoreBubble" style="margin: 120px 0 0 0; background: #fffbe6; color: #222; border-radius: 2em; box-shadow: 0 2px 8px rgba(0,0,0,0.15); padding: 0.7em 1.5em; font-size: 1.2em; font-weight: bold; border: 2px solid #efc924; text-align:center;">Puntos: <span id="scoreValue">0</span></div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div id="topGameInfo" style="position:absolute; top:10px; left:50%; transform:translateX(-50%); width:100%; text-align:center; z-index:30;">
+                            <span id="verbEmoji" style="display:inline-block; font-size:3em; z-index:20; margin-bottom: 0.2em;"></span>
+                            <span id="sentenceInfo" style="font-size:2.5em; font-weight:bold; color:#eef0f1; margin-bottom:2em; display:block;"></span>
+                        </div>
+                        <div class="word-display" id="wordDisplay" style="margin-bottom: 15px; font-size: 2.5em; font-weight: bold; letter-spacing: 0.3em; color: #f5f0f0;">_ _ _ _ _</div>
+                        <img id="hangmanImg" src="img/img0.png" alt="Ahorcado" style="max-width:300px; height:auto; margin-top: -280px;" />
+                    </div>
+                    <div class="consonants" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 180px;">
+                        <div class="letters-title">Consonantes</div>
+                        <div class="letters-grid" id="consonantsGrid">
+                            <!-- Consonants will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <script>
+        // Hangman Game Implementation
+        class HangmanGame {
+            showTutorial(categoryName) {
+                const modal = document.getElementById('tutorialModal');
+                const content = document.getElementById('tutorialContent');
+                const continueBtn = document.getElementById('tutorialContinueBtn');
+                let html = '';
+                if (categoryName === 'Fácil') {
+                    html = `
+                        <h2 style='font-family:Amaranth,sans-serif;color:#2f3235;'>Modo Fácil</h2>
+                        <img src='img/ate.jpg' alt='Ejemplo imagen' style='width:120px;border-radius:1em;margin-bottom:0.5em;'>
+                        <p style='color:#222;font-size:1em;'>Adivina el <b>nombre de la imagen</b> que aparece.<br><br><strong>Ejemplo:</strong> Si ves la foto de alguien comiendo, la respuesta en pasado simple es <b>ATE</b>.</p>
+                        <ul style='text-align:left;color:#444;font-size:1em;margin:1em auto 0 auto;max-width:350px;'>
+                            <li>Las vocales no cuentan como error.</li>
+                            <li>¡Cada acierto suma puntos!</li>
+                            <li>Las imágenes corresponden a verbos en pasado simple.</li>
+                        </ul>
+                        <div style='margin-top:1em;color:#222;font-size:1em;background:#fffbe6;border-radius:1em;padding:1em;border:1px solid #efc924;'>
+                            <li>En el bloque central debajo de la horca tendremos la palabra oculta representada por unos guiones (un guión por cada letra de la palabra).</li> 
+                            <li>Al pulsar o hacer clic en una letra, si la palabra contiene esta letra, se sustituirá el guión o guiones correspondientes por la letra en cuestión. De lo contrario se añadirá una porción del dibujo del ahorcado y se restará 2 puntos.</li>
+                        </div>
+                    `;
+                } else if (categoryName === 'Intermedio') {
+                    html = `
+                        <h2 style='font-family:Amaranth,sans-serif;color:#2f3235;'>Modo Intermedio</h2>
+                        <img src='img/fondo1.jpg' alt='Oración ejemplo' style='width:120px;border-radius:1em;margin-bottom:1em;'>
+                        <p style='color:#222;font-size:1.2em;'>Completa la oración en presente perfecto con el verbo correcto.<br><br><strong>Ejemplo:</strong> "She has ______ her vacation." → <b>ENJOYED</b></p>
+                        <ul style='text-align:left;color:#444;font-size:1em;margin:1em auto 0 auto;max-width:350px;'>
+                            <li>Las vocales no cuentan como error.</li>
+                            <li>¡Cada acierto suma puntos!</li>
+                        </ul>
+                        <div style='margin:1em auto 0 auto;max-width:600px;background:#fffbe6;border-radius:1em;padding:1em;border:1px solid #efc924;color:#222;font-size:1em;'>
+                             <li>En el bloque central debajo de la horca tendremos la palabra oculta representada por unos guiones (un guión por cada letra de la palabra).</li>
+                             <li>Al pulsar o hacer clic en una letra, si la palabra contiene esta letra, se sustituirá el guión o guiones correspondientes por la letra en cuestión. De lo contrario se añadirá una porción del dibujo del ahorcado y se restará 2 puntos.</li>
+                         </div>
+                     </div>                        
+                    `;
+                } else if (categoryName === 'Difícil') {
+                        html = `
+                                        <div style='background: #fff; border-radius: 2em; padding: 0em 0em; max-width: 450px; margin: 0 auto; text-align: center;'>
+                                <h2 style='font-family:Amaranth,sans-serif;color:#2f3235;'>Modo Difícil</h2>
+                               
+                                <p style='color:#222;font-size:1em;'>En este modo deberás resolver <b>adivinanzas</b> y completar los verbos, pero tendrás <b>30 segundos</b> para cada una.<br><br><strong>Ejemplo de adivinanza:</strong><br>"Ayer, tomé la manguera y dirigí el chorro de agua sobre todas las plantas para darles vida."<br>Respuesta: <b>WATERED</b></p>
+                                <ul style='text-align:left;color:#444;font-size:1em;margin:1em auto 0 auto;max-width:350px;'>
+                                    <li>Las adivinanzas se muestran arriba de la horca.</li>
+                                    <li>Las vocales no cuentan como error.</li>
+                                    <li>¡Cada acierto suma puntos!</li>
+                                    <li>¡Tienes solo 30 segundos por adivinanza!</li>
+                                </ul>
+                                <div style='margin:1em auto 0 auto;max-width:600px;background:#fffbe6;border-radius:1em;padding:1em;border:1px solid #efc924;color:#222;font-size:1em;'>
+                                    <li>En el bloque central debajo de la horca tendremos la palabra oculta representada por unos guiones (un guión por cada letra de la palabra).</li>
+                                    <li>Al pulsar o hacer clic en una letra, si la palabra contiene esta letra, se sustituirá el guión o guiones correspondientes por la letra en cuestión. De lo contrario se añadirá una porción del dibujo del ahorcado y se restará 2 puntos.</li>
+                                </div>
+                            </div>
+                        `;
+                } else {
+                    html = `<h2>Modo desconocido</h2>`;
+                }
+                content.innerHTML = html;
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+                // Botón continuar: inicia el juego
+                continueBtn.onclick = () => {
+                    modal.classList.add('hidden');
+                    modal.style.display = 'none';
+                    this.startGameAfterTutorial(categoryName);
+                };
+            }
+            backToCategorySelection() {
+                // Oculta tutorial y regresa a selección de categoría
+                document.getElementById('tutorialModal').classList.add('hidden');
+                this.categorySelection.classList.remove('hidden');
+            }
+            startGameAfterTutorial(categoryName) {
+                // Lógica para iniciar el juego después del tutorial
+                const category = this.categories.find(c => c.name === categoryName);
+                if (!category) return;
+                // Inicializa o recupera la lista de palabras restantes para la categoría
+                if (!this.remainingWords || this.lastCategory !== categoryName) {
+                    this.remainingWords = [...category.words];
+                    this.lastCategory = categoryName;
+                }
+                // Si ya no quedan palabras, mostrar medalla si es Fácil o Intermedio
+                if (this.remainingWords.length === 0) {
+                    if (categoryName === 'Fácil') {
+                        this.showVictoryMedal();
+                        return;
+                    } else if (categoryName === 'Intermedio') {
+                        this.showVictoryMedalIntermedio();
+                        return;
+                    } else if (categoryName === 'Difícil') {
+                        this.showVictoryMedalDificil();
+                        return;
+                    } else {
+                        this.remainingWords = [...category.words];
+                    }
+                }
+                // Selecciona una palabra aleatoria y la elimina de la lista
+                const idx = Math.floor(Math.random() * this.remainingWords.length);
+                const selected = this.remainingWords.splice(idx, 1)[0];
+                if (categoryName === 'Difícil' && selected.answer) {
+                    this.currentSentence = selected.sentence;
+                    this.startGame(selected.answer);
+                } else {
+                    this.startGame(selected.word);
+                }
+                this.assignBackBtnEvent();
+            }
+            showVictoryMedalDificil() {
+                let gameArea = document.getElementById('gameArea');
+                if (gameArea) {
+                    let prev = document.getElementById('victoryMedalOverlayDificil');
+                    if (prev) prev.remove();
+                    let overlay = document.createElement('div');
+                    overlay.id = 'victoryMedalOverlayDificil';
+                    overlay.style.position = 'absolute';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100%';
+                    overlay.style.height = '100%';
+                    overlay.style.background = 'rgba(0,0,0,0.85)';
+                    overlay.style.display = 'flex';
+                    overlay.style.flexDirection = 'column';
+                    overlay.style.justifyContent = 'center';
+                    overlay.style.alignItems = 'center';
+                    overlay.style.zIndex = '200';
+                    overlay.innerHTML = `
+                        <div style="color: #fff; font-family: 'Amaranth', sans-serif; font-size: 4em; font-weight: bold; text-shadow: 3px 3px 10px #efc924, 0 0 30px #fff; margin-bottom: 0.5em;">You win</div>
+                        <div style="font-size:8em; margin-bottom:0.5em;">🏅</div>
+                        <button id="backToStartBtnDificil" style="font-size:2em; padding:0.5em 2em; border-radius:1em; background:#efc924; color:#222; border:none; cursor:pointer; font-family:'Amaranth',sans-serif; margin-top:1em;">Volver al inicio</button>
+                    `;
+                    gameArea.appendChild(overlay);
+                    overlay.querySelector('#backToStartBtnDificil').onclick = () => {
+                        overlay.remove();
+                        this.resetGameState();
+                        this.backToMainMenu();
+                    };
+                }
+                // Reproduce el sonido de win cada vez que se muestre la pantalla de medalla (¡Ganaste!)
+                if (this.soundEnabled && this.winAudio) {
+                    this.winAudio.currentTime = 0;
+                    this.winAudio.play();
+                }
+            }
+            showVictoryMedalIntermedio() {
+                let gameArea = document.getElementById('gameArea');
+                if (gameArea) {
+                    let prev = document.getElementById('victoryMedalOverlayIntermedio');
+                    if (prev) prev.remove();
+                    let overlay = document.createElement('div');
+                    overlay.id = 'victoryMedalOverlayIntermedio';
+                    overlay.style.position = 'absolute';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100%';
+                    overlay.style.height = '100%';
+                    overlay.style.background = 'rgba(0,0,0,0.85)';
+                    overlay.style.display = 'flex';
+                    overlay.style.flexDirection = 'column';
+                    overlay.style.justifyContent = 'center';
+                    overlay.style.alignItems = 'center';
+                    overlay.style.zIndex = '200';
+                    overlay.innerHTML = `
+                        <div style="color: #fff; font-family: 'Amaranth', sans-serif; font-size: 4em; font-weight: bold; text-shadow: 3px 3px 10px #efc924, 0 0 30px #fff; margin-bottom: 0.5em;">You win</div>
+                        <div style="font-size:8em; margin-bottom:0.5em;">🏅</div>
+                        <button id="backToStartBtnIntermedio" style="font-size:2em; padding:0.5em 2em; border-radius:1em; background:#efc924; color:#222; border:none; cursor:pointer; font-family:'Amaranth',sans-serif; margin-top:1em;">Volver al inicio</button>
+                    `;
+                    gameArea.appendChild(overlay);
+                    overlay.querySelector('#backToStartBtnIntermedio').onclick = () => {
+                        overlay.remove();
+                        this.resetGameState();
+                        this.backToMainMenu();
+                    };
+                }
+                // Reproduce el sonido de win cada vez que se muestre la pantalla de medalla (¡Ganaste!)
+                if (this.soundEnabled && this.winAudio) {
+                    this.winAudio.currentTime = 0;
+                    this.winAudio.play();
+                }
+            }
+            resetGameState() {
+                this.score = 0;
+                this.updateScoreDisplay();
+                this.currentWord = '';
+                this.guessedWord = [];
+                this.wrongGuesses = 0;
+                this.guessedLetters.clear();
+                this.gameActive = false;
+                this.remainingWords = undefined;
+                this.lastCategory = undefined;
+                // Limpiar emoji
+                const emojiDiv = document.getElementById('verbEmoji');
+                if (emojiDiv) emojiDiv.textContent = '';
+            }
+            showVictoryMedal() {
+                let gameArea = document.getElementById('gameArea');
+                if (gameArea) {
+                    let prev = document.getElementById('victoryMedalOverlay');
+                    if (prev) prev.remove();
+                    let overlay = document.createElement('div');
+                    overlay.id = 'victoryMedalOverlay';
+                    overlay.style.position = 'absolute';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100%';
+                    overlay.style.height = '100%';
+                    overlay.style.background = 'rgba(0,0,0,0.85)';
+                    overlay.style.display = 'flex';
+                    overlay.style.flexDirection = 'column';
+                    overlay.style.justifyContent = 'center';
+                    overlay.style.alignItems = 'center';
+                    overlay.style.zIndex = '200';
+                    overlay.innerHTML = `
+                        <div style="color: #fff; font-family: 'Amaranth', sans-serif; font-size: 4em; font-weight: bold; text-shadow: 3px 3px 10px #efc924, 0 0 30px #fff; margin-bottom: 0.5em;">You win</div>
+                        <div style="font-size:8em; margin-bottom:0.5em;">🏅</div>
+                        <button id="backToStartBtn" style="font-size:2em; padding:0.5em 2em; border-radius:1em; background:#efc924; color:#222; border:none; cursor:pointer; font-family:'Amaranth',sans-serif; margin-top:1em;">Volver al inicio</button>
+                    `;
+                    gameArea.appendChild(overlay);
+                    overlay.querySelector('#backToStartBtn').onclick = () => {
+                        overlay.remove();
+                        this.resetGameState();
+                        this.backToMainMenu();
+                    };
+                }
+                // Reproduce el sonido de win cada vez que se muestre la pantalla de medalla (¡Ganaste!)
+                if (this.soundEnabled && this.winAudio) {
+                    this.winAudio.currentTime = 0;
+                    this.winAudio.play();
+                }
+            }
+            constructor() {
+                this.currentWord = '';
+                this.guessedWord = [];
+                this.wrongGuesses = 0;
+                this.maxWrongGuesses = 7;
+                this.guessedLetters = new Set();
+                this.currentCategory = '';
+                this.vowelPenalty = false; // vowels don't count as mistakes by default
+                this.soundEnabled = true;
+                this.gameActive = false;
+                this.hangmanParts = ['noose', 'head', 'body', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+                this.score = 0;
+                this.tutorialShown = false;
+
+                // Audio context for sound effects
+                this.audioContext = null;
+
+                // Niveles de dificultad
+                this.categories = [
+                    {
+                        name: 'Fácil',
+                        words: [
+                            { word: 'ATE', img: 'ate.jpg' },
+                            { word: 'BUILD', img: 'build.jpg' },
+                            { word: 'CALLED', img: 'called.jpg' },
+                            { word: 'CLAPPED', img: 'clapped.jpg' },
+                            { word: 'CLEANED', img: 'cleaned.jpg' },
+                            { word: 'COOKED', img: 'cooked.jpg' },
+                            { word: 'CRIED', img: 'cried.jpg' },
+                            { word: 'DROVE', img: 'drove.jpg' },
+                            { word: 'LAUGHED', img: 'laughed.jpg' },
+                            { word: 'OPENED', img: 'opened.jpg' }
+                        ]
+                    },
+                    {
+                        name: 'Intermedio',
+                        words: [
+                            { word: 'ADMIRED' },   // regular
+                            { word: 'ENJOYED' },   // regular
+                            { word: 'WASHED' },    // regular
+                            { word: 'CHEERED' },   // regular
+                            { word: 'GREETED' },   // regular
+                            { word: 'SWUM' },      // irregular
+                            { word: 'RIDDEN' },    // irregular
+                            { word: 'WRITTEN' },   // irregular
+                            { word: 'FOUND' },     // irregular
+                            { word: 'BOUGHT' }     // irregular
+                        ]
+                    },
+                    {
+                        name: 'Difícil',
+                        words: [
+                            { sentence: 'Ayer, tomé la manguera y dirigí el chorro de agua sobre todas las plantas para darles vida.', answer: 'Watered' },
+                            { sentence: 'Yo <strong>voy a preparar</strong> una fiesta sorpresa para mi mejor amigo el próximo mes; tengo todos los preparativos listos.', answer: 'Willplan' },
+                            { sentence: 'Mi prima <strong>acaba de terminar</strong> la novela. Cerró el libro hace un minuto, y ahora sabe el final de la historia.', answer: 'Hasfinished' },
+                            { sentence: 'Él <strong>ha estudiado</strong> (aprendido) tanto sobre este tema que ahora puede considerarse un experto.', answer: 'Haslearned' },
+                            { sentence: 'Desde niño, <strong>yo he conocido</strong> a esa persona; nuestra amistad ha durado más de veinte años hasta el día de hoy.', answer: 'Haveknown' },
+                            { sentence: 'Hace un rato, el pájaro <strong>voló</strong> hacia el cielo azul, dejando el nido vacío en el árbol', answer: 'Flew' },
+                            { sentence: 'El mes que viene, yo <strong>voy a comprar</strong> el coche nuevo que tanto he querido; solo necesito ir al concesionario.', answer: 'Willbuy' },
+                            { sentence: 'Alguien <strong>ha roto</strong> la ventana del vecino. El vidrio está esparcido en el suelo justo ahora.', answer: 'Hasbroken' },
+                            { sentence: 'Con todas mis fuerzas, tomé la pelota y la <strong>arrojé</strong> (tiré) lejos, cruzando todo el campo, el domingo pasado.', answer: 'Threw' }
+                        ]
+                    }
+                ];
+
+                this.initializeElements();
+                this.setupEventListeners();
+                this.populateCategories();
+                this.setupAudio();
+                // Cargar sonidos de victoria, derrota y felicitaciones
+                this.winAudio = new Audio('sounds/win.mp3');
+                this.gameOverAudio = new Audio('sounds/gameover.mp3');
+                this.felicidadesAudio = null;
+            }
+
+            initializeElements() {
+                this.mainMenu = document.getElementById('mainMenu');
+                this.categorySelection = document.getElementById('categorySelection');
+                this.gameInterface = document.getElementById('gameInterface');
+                this.categoriesGrid = document.getElementById('categoriesGrid');
+                this.wordDisplay = document.getElementById('wordDisplay');
+                this.vowelsGrid = document.getElementById('vowelsGrid');
+                this.consonantsGrid = document.getElementById('consonantsGrid');
+                this.scoreBubble = document.getElementById('scoreBubble');
+                this.scoreValue = document.getElementById('scoreValue');
+            }
+
+            setupEventListeners() {
+                // Main menu buttons
+                document.getElementById('startBtn').addEventListener('click', () => this.showCategorySelection());
+                document.getElementById('reviewBtn').addEventListener('click', () => this.showReviewMode());
+                this.assignBackBtnEvent();
+                document.getElementById('soundBtn').addEventListener('click', () => this.toggleSound());
+                document.getElementById('settingsBtn').addEventListener('click', () => this.showSettings());
+            }
+
+            assignBackBtnEvent() {
+                const backBtn = document.getElementById('backBtn');
+                if (backBtn) {
+                    backBtn.onclick = null;
+                    backBtn.addEventListener('click', () => {
+                        backBtn.style.transform = 'scale(0.9)';
+                        setTimeout(() => {
+                            backBtn.style.transform = '';
+                            this.backToMainMenu();
+                        }, 180);
+                    });
+                }
+            }
+
+            setupAudio() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.log('Audio not supported');
+                }
+            }
+
+            playSound(frequency, duration = 200) {
+                if (!this.soundEnabled || !this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration / 1000);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + duration / 1000);
+            }
+
+            populateCategories() {
+                this.categoriesGrid.innerHTML = '';
+                for (const category of this.categories) {
+                    const button = document.createElement('button');
+                    button.className = 'category-button';
+                    button.innerHTML = category.name;
+                    if (category.name === 'Fácil') {
+                        button.innerHTML += `<div style='font-size:0.8em;color:#222;margin-top:4px;'>verbos en pasado simple</div>`;
+                    }
+                    if (category.name === 'Intermedio') {
+                        button.innerHTML += `<div style='font-size:0.8em;color:#222;margin-top:4px;'>completa el verbo de las oraciones en presente perfecto</div>`;
+                    }
+                    if (category.name === 'Difícil') {
+                        button.innerHTML += `<div style='font-size:0.8em;color:#222;margin-top:4px;'>adivinanzas</div>`;
+                    }
+                    button.addEventListener('click', () => this.selectCategory(category.name));
+                    this.categoriesGrid.appendChild(button);
+                }
+            }
+
+            showCategorySelection() {
+                this.mainMenu.classList.add('hidden');
+                this.categorySelection.classList.remove('hidden');
+                this.assignBackBtnEvent();
+            }
+
+            showReviewMode() {
+                alert('Modo revisión: ¡Haz clic en cualquier categoría para ver todas las palabras de esa categoría!');
+                this.showCategorySelection();
+            }
+
+            selectCategory(categoryName) {
+                this.currentCategory = categoryName;
+                // Mostrar el tutorial solo la primera vez que se elige la categoría
+                if (!this.tutorialShown) {
+                    this.tutorialShown = true;
+                    this.categorySelection.classList.add('hidden');
+                    this.showTutorial(categoryName);
+                } else {
+                    this.categorySelection.classList.add('hidden');
+                    this.startGameAfterTutorial(categoryName);
+                }
+            }
+
+            startGame(word, isDificil = false) {
+                this.assignBackBtnEvent();
+                this.currentWord = word.toUpperCase();
+                this.guessedWord = Array(this.currentWord.length).fill('_');
+                this.wrongGuesses = 0;
+                this.guessedLetters.clear();
+                this.gameActive = true;
+
+                // Show game interface
+                this.categorySelection.classList.add('hidden');
+                this.gameInterface.classList.remove('hidden');
+
+                // Update display
+                document.getElementById('categoryName').textContent = this.currentCategory;
+                this.updateWordDisplay();
+                this.setupLetterButtons();
+                this.resetHangman();
+                this.updateScoreDisplay();
+
+                // Temporizador solo para Difícil
+                const timerDiv = document.getElementById('timerDificil');
+                if (this.currentCategory === 'Difícil') {
+                    timerDiv.style.display = '';
+                    this.startTimer(30);
+                } else {
+                    timerDiv.style.display = 'none';
+                }
+
+                // Mostrar imagen en vez de emoji para modo Fácil
+                const verbEmojiDiv = document.getElementById('verbEmoji');
+                const sentenceInfoDiv = document.getElementById('sentenceInfo');
+                verbEmojiDiv.textContent = '';
+                verbEmojiDiv.innerHTML = '';
+                sentenceInfoDiv.textContent = '';
+
+                if (this.currentCategory === 'Fácil') {
+                    // Buscar la imagen correspondiente
+                    const category = this.categories.find(c => c.name === 'Fácil');
+                    const imgObj = category.words.find(w => w.word === this.currentWord);
+                    if (imgObj && imgObj.img) {
+                        verbEmojiDiv.innerHTML = `<img src='img/${imgObj.img}' alt='${imgObj.word}' style='width:180px;height:100px;border-radius:2.5em;box-shadow:0 2px 8px rgba(0,0,0,0.15);background:#fff;'>`;
+                    }
+                } else if (this.currentCategory === 'Difícil') {
+                    // Mostrar la adivinanza en la pantalla del modo Difícil arriba de la horca
+                    const difficultWords = [
+                        'VISITED', 'FOUND', 'LISTENED', 'WENT', 'WORKED'
+                    ];
+                    if (!difficultWords.includes(this.currentWord)) {
+                        const difficultSentences = {
+                            'Watered': 'Ayer, tomé la manguera y dirigí el chorro de agua sobre todas las plantas para darles vida.',
+                            'Will plan': 'Yo voy a preparar una fiesta sorpresa para mi mejor amigo el próximo mes; tengo todos los preparativos listos.',
+                            'Has finished': 'Mi prima acaba de terminar la novela. Cerró el libro hace un minuto, y ahora sabe el final de la historia.	',
+                            'Has learned': 'Él ha estudiado (aprendido) tanto sobre este tema que ahora puede considerarse un experto.	.',
+                            'Has learned': 'He has ______ his friends.'
+                        };
+                        if (difficultSentences[this.currentWord]) {
+                            sentenceInfoDiv.textContent = difficultSentences[this.currentWord];
+                        }
+                    }
+                }
+
+                // Mejora la visualización de la adivinanza en modo Difícil
+                // En el método donde se actualiza sentenceInfoDiv:
+                if (this.currentCategory === 'Difícil') {
+                    // Si el objeto tiene 'sentence', mostrar la adivinanza en un cuadro
+                    if (this.currentSentence) {
+                        // Elimina el borde del cuadro de adivinanza en modo Difícil
+                        sentenceInfoDiv.innerHTML = `<div style="background:rgba(0,0,0,0.5); color:#fff; border-radius:1em; padding:0.5em 1em; font-size:0.5em; font-weight:bold; box-shadow:0 2px 8px rgba(0,0,0,0.10); max-width:600px; margin:0 auto;">${this.currentSentence}</div>`;
+                    } else if (this.currentWord) {
+                        sentenceInfoDiv.textContent = '';
+                    }
+                }
+
+                // Oraciones para modo intermedio y difícil
+                if (this.currentCategory === 'Intermedio') {
+                    const sentences = {
+                        'ADMIRED': 'I have ______ the view from the mountain.',
+                        'ENJOYED': 'She has ______ her vacation.',
+                        'WASHED': 'We have ______ the car.',
+                        'CHEERED': 'They have ______ for their team.',
+                        'GREETED': 'He has ______ his friends.',
+                        'SWUM': 'I have ______ in the lake.',
+                        'RIDDEN': 'You have ______ a horse.',
+                        'WRITTEN': 'She has ______ a letter.',
+                        'FOUND': 'He has ______ his keys.',
+                        'BOUGHT': 'We have ______ a new house.'
+                    };
+                    sentenceInfoDiv.textContent = sentences[this.currentWord] || '';
+                } else if (this.currentCategory === 'Difícil') {
+                    // Si es verbo, muestra emoji; si es oración, muestra la oración
+                    const difficultWords = [
+                        'VISITED', 'FOUND', 'LISTENED', 'WENT', 'WORKED'
+                    ];
+                    if (!difficultWords.includes(this.currentWord)) {
+                        const difficultSentences = {
+                            'Watered': 'Ayer, tomé la manguera y dirigí el chorro de agua sobre todas las plantas para darles vida.',
+                            'Will plan': 'Yo voy a preparar una fiesta sorpresa para mi mejor amigo el próximo mes; tengo todos los preparativos listos.',
+                            'Has finished': 'Mi prima acaba de terminar la novela. Cerró el libro hace un minuto, y ahora sabe el final de la historia.	',
+                            'Has learned': 'Él ha estudiado (aprendido) tanto sobre este tema que ahora puede considerarse un experto.	.',
+                            'Has learned': 'He has ______ his friends.'
+                        };
+                        if (difficultSentences[this.currentWord]) {
+                            sentenceInfoDiv.textContent = difficultSentences[this.currentWord];
+                        }
+                    }
+                }
+            }
+            startTimer(seconds) {
+                clearInterval(this.timerInterval);
+                this.timeLeft = seconds;
+                const timerValue = document.getElementById('timerValue');
+                const timerDiv = document.getElementById('timerDificil');
+                timerValue.textContent = this.timeLeft;
+                timerDiv.style.color = '#fff';
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--;
+                    timerValue.textContent = this.timeLeft;
+                    if (this.timeLeft <= 10) {
+                        timerDiv.style.color = 'red';
+                    } else {
+                        timerDiv.style.color = '#fff';
+                    }
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.gameActive = false;
+                        this.showGameOverScreen();
+                    }
+                }, 1000);
+            }
+            updateScoreDisplay() {
+                if (this.scoreValue) {
+                    this.scoreValue.textContent = this.score;
+                }
+            }
+
+            setupLetterButtons() {
+                const vowels = ['A', 'E', 'I', 'O', 'U'];
+                const consonants = ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'X', 'Y', 'Z'];
+
+                // Setup vowels
+                this.vowelsGrid.innerHTML = '';
+                for (const letter of vowels) {
+                    const button = this.createLetterButton(letter, true);
+                    this.vowelsGrid.appendChild(button);
+                }
+
+                // Setup consonants
+                this.consonantsGrid.innerHTML = '';
+                for (const letter of consonants) {
+                    const button = this.createLetterButton(letter, false);
+                    this.consonantsGrid.appendChild(button);
+                }
+            }
+
+            createLetterButton(letter, isVowel) {
+                const button = document.createElement('button');
+                button.className = 'letter-button';
+                button.textContent = letter;
+                button.addEventListener('click', () => this.guessLetter(letter, isVowel, button));
+                return button;
+            }
+
+            guessLetter(letter, isVowel, button) {
+                if (!this.gameActive || this.guessedLetters.has(letter)) return;
+
+                this.guessedLetters.add(letter);
+                // Ocultar visualmente pero mantener el espacio
+                button.disabled = true;
+
+                if (this.currentWord.includes(letter)) {
+                    // Correct guess
+                    this.playSound(800, 300); // Success sound
+                    // Reveal letter(s)
+                    for (let i = 0; i < this.currentWord.length; i++) {
+                        if (this.currentWord[i] === letter) {
+                            this.guessedWord[i] = letter;
+                        }
+                    }
+                    this.updateWordDisplay();
+                    // Check for win
+                    if (!this.guessedWord.includes('_')) {
+                        setTimeout(() => this.gameWon(), 500);
+                    }
+                } else {
+                    // Wrong guess
+                    this.playSound(200, 500); // Error sound
+                    // Solo las consonantes incorrectas suman partes al muñeco y restan puntos
+                    if (!isVowel) {
+                        this.wrongGuesses++;
+                        this.score -= 2;
+                        if (this.score < 0) this.score = 0;
+                        this.updateScoreDisplay();
+                        this.drawHangmanPart();
+                        if (this.wrongGuesses >= this.maxWrongGuesses) {
+                            setTimeout(() => this.gameLost(), 500);
+                        }
+                    }
+                }
+            }
+
+            updateWordDisplay() {
+                this.wordDisplay.textContent = this.guessedWord.join(' ');
+            }
+
+            resetHangman() {
+                // Reinicia la imagen del muñeco
+                const hangmanImg = document.getElementById('hangmanImg');
+                if (hangmanImg) hangmanImg.src = 'img/img0.png';
+            }
+
+            drawHangmanPart() {
+                // Actualiza la imagen del muñeco según el número de errores (de 0 a 8)
+                const hangmanImg = document.getElementById('hangmanImg');
+                if (hangmanImg && this.wrongGuesses <= this.maxWrongGuesses) {
+                    hangmanImg.src = `img/img${this.wrongGuesses}.png`;
+                }
+            }
+
+            gameWon() {
+                this.gameActive = false;
+                clearInterval(this.timerInterval);
+                this.score += 10;
+                this.updateScoreDisplay();
+                setTimeout(() => {
+                    this.showWinScreen();
+                }, 200);
+            }
+
+            showWinScreen() {
+                let gameArea = document.getElementById('gameArea');
+                if (gameArea) {
+                    let prev = document.getElementById('winOverlay');
+                    if (prev) prev.remove();
+                    let overlay = document.createElement('div');
+                    overlay.id = 'winOverlay';
+                    overlay.style.position = 'absolute';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100%';
+                    overlay.style.height = '100%';
+                    overlay.style.background = 'rgba(0,0,0,0.85)';
+                    overlay.style.display = 'flex';
+                    overlay.style.flexDirection = 'column';
+                    overlay.style.justifyContent = 'center';
+                    overlay.style.alignItems = 'center';
+                    overlay.style.zIndex = '100';
+                    overlay.innerHTML = `
+                        <div style=\"color: #fff; font-family: 'Amaranth', sans-serif; font-size: 4em; font-weight: bold; text-shadow: 3px 3px 10px #5bc38c, 0 0 30px #fff; margin-bottom: 0.5em;\">¡Felicidades!</div>
+                        <div style=\"color: #fff; font-size: 2em; margin-bottom: 1em;\">¡Adivinaste <span style='color:#efc924;'>\"${this.currentWord}\"</span> correctamente!</div>
+                        <button id=\"nextWordBtn\" style=\"font-size:2em; padding:0.5em 2em; border-radius:1em; background:#5bc38c; color:#fff; border:none; cursor:pointer; font-family:'Amaranth',sans-serif; margin-top:1em;\">Siguiente</button>
+                    `;
+                    gameArea.appendChild(overlay);
+                    // Reproducir sonido de felicitaciones
+                    if (this.soundEnabled) {
+                        try {
+                            const audio = new Audio('sounds/feli.mp3');
+                            audio.volume = 1.0;
+                            audio.currentTime = 0;
+                            audio.play().catch(()=>{});
+                        } catch(e) {}
+                    }
+                    overlay.querySelector('#nextWordBtn').onclick = () => {
+                        overlay.remove();
+                        if (this.currentCategory) {
+                            this.selectCategory(this.currentCategory);
+                        } else {
+                            this.showCategorySelection();
+                        }
+                    };
+                }
+            }
+
+            gameLost() {
+                this.gameActive = false;
+                clearInterval(this.timerInterval);
+                if (this.soundEnabled && this.gameOverAudio) {
+                    this.gameOverAudio.currentTime = 0;
+                    this.gameOverAudio.play();
+                }
+                // Reveal the word
+                this.guessedWord = this.currentWord.split('');
+                this.updateWordDisplay();
+
+                // Mostrar pantalla Game Over
+                this.showGameOverScreen();
+            }
+
+            showGameOverScreen() {
+                // Mostrar Game Over dentro de la pantalla del juego
+                let gameArea = document.getElementById('gameArea');
+                if (gameArea) {
+                    // Eliminar cualquier pantalla previa de Game Over
+                    let prev = document.getElementById('gameOverOverlay');
+                    if (prev) prev.remove();
+                    let overlay = document.createElement('div');
+                    overlay.id = 'gameOverOverlay';
+                    overlay.style.position = 'absolute';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100%';
+                    overlay.style.height = '100%';
+                    overlay.style.background = 'rgba(0,0,0,0.85)';
+                    overlay.style.display = 'flex';
+                    overlay.style.flexDirection = 'column';
+                    overlay.style.justifyContent = 'center';
+                    overlay.style.alignItems = 'center';
+                    overlay.style.zIndex = '100';
+                    overlay.innerHTML = `
+                        <div style="color: #fff; font-family: 'Amaranth', sans-serif; font-size: 6em; font-weight: bold; text-shadow: 4px 4px 12px #991511, 0 0 40px #fff; margin-bottom: 0.5em;">GAME OVER</div>
+                        <div style="color: #fff; font-size: 2em; margin-bottom: 1em;">La palabra era: <span style='color:#efc924;'>${this.currentWord}</span></div>
+                        <button id="playAgainBtn" style="font-size:2em; padding:0.5em 2em; border-radius:1em; background:#5bc38c; color:#fff; border:none; cursor:pointer; font-family:'Amaranth',sans-serif;">Jugar de nuevo</button>
+                    `;
+                    gameArea.appendChild(overlay);
+                    overlay.querySelector('#playAgainBtn').onclick = () => {
+                        overlay.remove();
+                        // Reiniciar el mismo modo de juego
+                        if (this.currentCategory) {
+                            this.selectCategory(this.currentCategory);
+                        } else {
+                            this.showCategorySelection();
+                        }
+                    };
+                }
+            }
+
+            backToMainMenu() {
+                clearInterval(this.timerInterval);
+                this.resetGameState();
+                // Resetear el flag para mostrar el minitutorial nuevamente
+                this.tutorialShown = false;
+                // Oculta todas las pantallas excepto el menú principal
+                if (this.gameInterface) this.gameInterface.classList.add('hidden');
+                if (this.categorySelection) this.categorySelection.classList.add('hidden');
+                if (this.mainMenu) {
+                    this.mainMenu.classList.remove('hidden');
+                    this.mainMenu.style.display = '';
+                }
+                // Elimina overlays de victoria/game over si existen
+                [
+                    'victoryMedalOverlay',
+                    'victoryMedalOverlayIntermedio',
+                    'victoryMedalOverlayDificil',
+                    'winOverlay',
+                    'gameOverOverlay'
+                ].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.remove();
+                });
+            }
+
+            toggleSound() {
+                this.soundEnabled = !this.soundEnabled;
+                const soundBtn = document.getElementById('soundBtn');
+                if (soundBtn) {
+                    soundBtn.textContent = this.soundEnabled ? '🔊' : '🔇';
+                }
+            }
+
+            setVerbEmoji() {
+                const emojiMap = {
+                    'FOUND': '🔍',     // encontrar
+                    'WENT': '🚌',      // ir
+                    'BOUGHT': '🛒',   // comprar
+                    'DRANK': '🥤',    // beber
+                    'WROTE': '✍️',    // escribir
+                    'VISITED': '🏠',
+                    'LISTENED': '🎧',
+                    'WORKED': '💼',
+                    'COOKED': '🍽️',
+                    'HELPED': '🤝'
+                };
+                const emojiDiv = document.getElementById('verbEmoji');
+                if (emojiDiv) {
+                    emojiDiv.textContent = emojiMap[this.currentWord] || '';
+                }
+            }
+
+            showSettings() {
+                const currentSetting = this.vowelPenalty ? 'Difícil (las vocales cuentan como errores)' : 'Fácil (las vocales no cuentan como errores)';
+                const message = `Configuración actual: ${currentSetting}\n\n¿Te gustaría cambiar a modo ${this.vowelPenalty ? 'Fácil' : 'Difícil'}?`;
+                
+                if (confirm(message)) {
+                    this.vowelPenalty = !this.vowelPenalty;
+                    alert(`Dificultad cambiada a: modo ${this.vowelPenalty ? 'Difícil' : 'Fácil'}`);
+                }
+            }
+        }
+
+        // Initialize the game when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ocultar el modal de tutorial al inicio (refuerzo)
+            const tutorialModal = document.getElementById('tutorialModal');
+            if (tutorialModal) {
+                tutorialModal.classList.add('hidden');
+                tutorialModal.style.display = 'none';
+            }
+            new HangmanGame();
+        });
+
+        // Enable audio context on first user interaction
+        document.addEventListener('click', () => {
+            const audioContext = window.audioContext;
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
